@@ -258,5 +258,30 @@ npm run dev
 ```
 
 Recarga la página para ver los cambios confirmados en DBeaver. Sin esa variable,
-la aplicación usa los datos de `lib/data.ts`. SQLite guarda únicamente el
-catálogo público y el archivo generado se excluye de Git.
+la aplicación usa los datos de `lib/data.ts`. El archivo SQLite se excluye de Git.
+
+## Inicio de sesión local
+
+Con Node.js 24 o superior, inicializa la base del catálogo antes de crear tu
+primera cuenta. El script agrega las tablas de cuentas, sesiones y límites de
+intentos al mismo archivo SQLite y conserva el catálogo existente.
+
+```powershell
+node scripts/init_catalog_db.mjs
+$env:TOURISTMO_ACCOUNT_PASSWORD = Read-Host "Contraseña de al menos 12 caracteres" -MaskInput
+node scripts/create_account.mjs "tu-correo@ejemplo.com" "Tu nombre"
+Remove-Item Env:TOURISTMO_ACCOUNT_PASSWORD
+$env:TOURISTMO_AUTH = "sqlite"
+$env:TOURISTMO_CATALOG_SOURCE = "sqlite"
+npm run build
+npm run start
+```
+
+Abre `http://localhost:3000/login` e inicia sesión con la cuenta creada. Sin
+`TOURISTMO_AUTH=sqlite`, el acceso permanece deshabilitado. Usa HTTPS si accedes
+desde otro equipo. SQLite local está pensado para una instancia con disco
+persistente. El catálogo público puede desplegarse con el acceso deshabilitado.
+
+Las contraseñas se guardan como hashes con scrypt. Las sesiones caducan en
+ocho horas y se revocan al cerrar sesión. El registro de cuentas se hace desde
+el script. La base también puede abrirse en DBeaver para consultar su estructura.

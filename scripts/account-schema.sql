@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INTEGER PRIMARY KEY,
+  correo TEXT NOT NULL UNIQUE,
+  nombre TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  intentos INTEGER NOT NULL DEFAULT 0,
+  ventana_hasta INTEGER NOT NULL DEFAULT 0
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS sesiones (
+  token_hash TEXT PRIMARY KEY,
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
+  expira INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS sesiones_expira_idx ON sesiones(expira);
+
+CREATE TABLE IF NOT EXISTS limite_ingreso (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  intentos INTEGER NOT NULL,
+  ventana_hasta INTEGER NOT NULL
+) STRICT;
