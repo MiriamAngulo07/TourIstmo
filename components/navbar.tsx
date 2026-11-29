@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { signOut } from "@/app/login/actions";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -7,12 +9,42 @@ import { usePathname } from "next/navigation";
 const navLinks = [
   { label: "Destinos", href: "/destinos" },
   { label: "Planes", href: "/planes" },
+  { label: "Empresas", href: "/empresas" },
   { label: "Nosotros", href: "/nosotros" },
   { label: "Ayuda", href: "/ayuda" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
+  const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/session", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Session");
+        const data = await response.json();
+        if (!controller.signal.aborted)
+          setLoggedIn(data.authenticated === true);
+      } catch {
+        if (!controller.signal.aborted)
+          setLoggedIn(false);
+      }
+    };
+
+    checkSession();
+    window.addEventListener("focus", checkSession);
+
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", checkSession);
+    };
+  }, [pathname]);
 
   return (
     <nav className="site-navbar" aria-label="Navegación principal"
@@ -81,22 +113,29 @@ export function Navbar() {
         </span>
       </Link>
 
-      <Link
-        href="/login"
-        className="site-nav-login"
-        style={{
-          background: "#D57133",
-          color: "#fff",
-          padding: "7px 18px",
-          borderRadius: 50,
-          fontSize: 13,
-          fontWeight: 600,
-          textDecoration: "none",
-          transition: "all .2s",
-        }}
-      >
-        Ingresar
-      </Link>
+      <div className="site-nav-login flex flex-wrap items-center justify-end gap-3">
+        {loggedIn === null ? (
+          <span className="text-sm text-white">...</span>
+        ) : loggedIn ? (
+          <>
+            <Link href="/cuenta"
+              className="text-sm font-semibold text-white">
+              Mi cuenta
+            </Link>
+            <form action={signOut}>
+              <button type="submit"
+                className="rounded-full bg-[#D57133] px-4 py-2 text-sm font-semibold text-white">
+                Cerrar sesión
+              </button>
+            </form>
+          </>
+        ) : (
+          <Link href="/login"
+            className="rounded-full bg-[#D57133] px-4 py-2 text-sm font-semibold text-white">
+            Ingresar
+          </Link>
+        )}
+      </div>
     </nav>
   );
 }

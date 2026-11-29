@@ -6,6 +6,7 @@ const footerLinks = {
     { label: "Inicio", href: "/" },
     { label: "Destinos", href: "/destinos" },
     { label: "Planes Turisticos", href: "/planes" },
+    { label: "Empresas", href: "/empresas" },
   ],
   soporte: [
     { label: "Ayuda", href: "/ayuda" },
