@@ -6,6 +6,7 @@ const db=new DatabaseSync(new URL('../data/touristmo.sqlite',import.meta.url));
 try {
   db.exec(readFileSync(new URL('./account-schema.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('./company-schema.sql',import.meta.url),'utf8'));
+  db.exec(readFileSync(new URL('./plan-schema.sql',import.meta.url),'utf8'));
   if(process.argv[2]) {
     const correo=normalizeEmail(process.argv[2]);
     const account=correo&&db.prepare('SELECT id FROM usuarios WHERE correo=?').get(correo);
@@ -14,5 +15,5 @@ try {
     db.prepare('INSERT OR IGNORE INTO administradores(usuario_id) VALUES (?)').run(account.id);
     console.log('Permiso administrativo asignado.');
   }
-  console.log('Tablas de empresas listas.');
+  console.log('Tablas de empresas y planes listas.');
 } finally { db.close(); }

@@ -19,10 +19,14 @@ export function Catalog({
   const [type, setType] = useState("");
   const query = normalizeSearch(search);
   const provinces = [...new Set(items.map((item) => item.provincia))];
-  const types = [...new Set(items.map((item) => item.tipo))];
+  const types = new Map<string, string>();
+  for (const item of items) {
+    const key = normalizeSearch(item.tipo);
+    if (!types.has(key)) types.set(key, item.tipo);
+  }
   const filtered = items.filter((item) =>
     (!province || item.provincia === province) &&
-    (!type || item.tipo === type) &&
+    (!type || normalizeSearch(item.tipo) === type) &&
     [item.nombre, item.provincia, item.tipo].some((value) =>
       normalizeSearch(value).includes(query),
     ),
@@ -57,7 +61,7 @@ export function Catalog({
           <select aria-label="Tipo" className="catalog-control" value={type}
             onChange={(event) => setType(event.target.value)}>
             <option value="">Todos los tipos</option>
-            {types.map((value) => <option key={value}>{value}</option>)}
+            {Array.from(types, ([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
       </div>

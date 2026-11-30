@@ -109,7 +109,7 @@ export default async function Home() {
             marginBottom: 28,
           }}
         >
-          Top 6 planes mejor valorados
+          Planes turísticos en Panamá
         </h2>
         <div
           style={{
