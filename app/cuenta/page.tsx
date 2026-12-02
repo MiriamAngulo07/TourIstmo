@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { companiesEnabled, companyDb } from "@/lib/companies";
+import { planSchemaReady } from "@/lib/plans";
 import { isAdmin, ownCompany } from "@/lib/company-store.mjs";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/login/actions";
@@ -14,10 +15,16 @@ export default async function AccountPage() {
 
   let admin = false;
   let company = false;
+  let plans = false;
   if (companiesEnabled()) {
     const db = companyDb();
-    try { admin = isAdmin(db, viewer.id); company = Boolean(ownCompany(db, viewer.id)); }
-    finally { db.close(); }
+    try {
+      admin = isAdmin(db, viewer.id);
+      company = Boolean(ownCompany(db, viewer.id));
+      plans = planSchemaReady(db);
+    } finally {
+      db.close();
+    }
   }
 
   return (
@@ -31,6 +38,8 @@ export default async function AccountPage() {
           <div className="flex flex-wrap gap-3">
             {admin && <Link href="/admin/solicitudes" className="rounded-full bg-teal px-5 py-2 font-semibold text-white">Revisar solicitudes</Link>}
             {company && <Link href="/empresa/perfil" className="rounded-full bg-teal px-5 py-2 font-semibold text-white">Editar perfil empresarial</Link>}
+            {admin && plans && <Link href="/admin/planes" className="rounded-full bg-teal px-5 py-2 font-semibold text-white">Revisar planes</Link>}
+            {company && plans && <Link href="/empresa/planes" className="rounded-full bg-teal px-5 py-2 font-semibold text-white">Mis planes</Link>}
             <Link href="/empresas" className="rounded-full border border-border px-5 py-2 font-semibold">Empresas</Link>
           </div>
           <form action={signOut}>

@@ -3,16 +3,20 @@
 import { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { formatPlanPrice } from "@/lib/plan-display";
 
 export interface Destination {
-  id: number;
+  id: number | string;
   nombre: string;
   provincia: string;
   tipo: string;
   precio: number | null;
-  rating: number;
-  imagen: string;
+  rating: number | null;
+  imagen: string | null;
   desc?: string;
+  empresa?: { id: number; nombre: string };
+  ubicacion?: string;
+  itinerario?: string;
 }
 
 const typeColors: Record<string, { bg: string; color: string; border: string }> = {
@@ -47,7 +51,7 @@ function subscribeToFavorites(listener: () => void) {
 }
 
 export function DestinationCard({ item, kind, carousel }: DestinationCardProps) {
-  const price = item.precio ? `$${item.precio}` : "Gratis";
+  const price = item.empresa ? formatPlanPrice(item.precio) : item.precio ? `$${item.precio}` : "Gratis";
   const key = `touristmo:favorite:${kind}:${item.id}`;
   const saved = useSyncExternalStore(
     subscribeToFavorites,
@@ -72,7 +76,7 @@ export function DestinationCard({ item, kind, carousel }: DestinationCardProps) 
     window.dispatchEvent(new Event(favoritesChanged));
   }
 
-  const tc = typeColors[item.tipo] || {
+  const tc = typeColors[item.tipo.normalize("NFD").replace(/\p{M}/gu, "")] || {
     bg: "#F8F9FA",
     color: "#5A6B7D",
     border: "#E1E8ED",
@@ -98,13 +102,19 @@ export function DestinationCard({ item, kind, carousel }: DestinationCardProps) 
       }}
     >
       <div style={{ position: "relative", height: 180, overflow: "hidden" }}>
-        <Image
-          src={item.imagen}
-          alt={item.nombre}
-          fill
-          style={{ objectFit: "cover" }}
-          sizes="(max-width: 768px) 100vw, 300px"
-        />
+        {item.imagen ? (
+          <Image
+            src={item.imagen}
+            alt={item.nombre}
+            fill
+            style={{ objectFit: "cover" }}
+            sizes="(max-width: 768px) 100vw, 300px"
+          />
+        ) : (
+          <div className="flex h-full items-end bg-gradient-to-br from-navy to-teal-text p-4 text-sm font-semibold text-white">
+            {item.empresa?.nombre}
+          </div>
+        )}
         <button
           type="button"
           aria-label={`Favorito: ${item.nombre}`}
@@ -208,10 +218,12 @@ export function DestinationCard({ item, kind, carousel }: DestinationCardProps) 
             marginTop: 10,
           }}
         >
-          <span style={{ fontSize: 12, fontWeight: 600, color: "#D57133" }}>
-            ★ {item.rating}
-          </span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: "#3f6b69" }}>
+          {item.rating !== null && (
+            <span style={{ fontSize: 12, fontWeight: 600, color: "#D57133" }}>
+              ★ {item.rating}
+            </span>
+          )}
+          <span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 700, color: "#3f6b69" }}>
             {price}
           </span>
         </div>
