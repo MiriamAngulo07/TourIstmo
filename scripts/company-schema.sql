@@ -33,6 +33,15 @@ CREATE TABLE IF NOT EXISTS activaciones_empresa (
   token_hash TEXT NOT NULL UNIQUE,
   expira INTEGER NOT NULL
 ) STRICT;
+CREATE TABLE IF NOT EXISTS eventos_activacion_empresa (
+  id INTEGER PRIMARY KEY,
+  empresa_id INTEGER NOT NULL REFERENCES empresas(id),
+  actor_id INTEGER NOT NULL REFERENCES usuarios(id),
+  evento TEXT NOT NULL CHECK(evento IN ('emitido','renovado','activado')),
+  ocurrido_en INTEGER NOT NULL
+) STRICT;
+CREATE INDEX IF NOT EXISTS eventos_activacion_empresa_historial
+  ON eventos_activacion_empresa (empresa_id, id);
 CREATE TABLE IF NOT EXISTS limite_solicitud_empresa (
   id INTEGER PRIMARY KEY CHECK(id=1),
   intentos INTEGER NOT NULL,
